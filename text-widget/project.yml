@@ -1,0 +1,45 @@
+name: TextWidget
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  CODE_SIGN_IDENTITY: "-"
+  CODE_SIGN_STYLE: Manual
+  SWIFT_VERSION: "5.0"
+  CURRENT_PROJECT_VERSION: 4
+  MARKETING_VERSION: "1.0"
+targets:
+  TextWidget:
+    type: application
+    platform: macOS
+    sources: [App, Shared]
+    dependencies: [{target: TextWidgetExtension}]
+    settings:
+      PRODUCT_NAME: Text Widget
+      PRODUCT_BUNDLE_IDENTIFIER: local.textwidget
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleIconFile: AppIcon
+        CFBundleShortVersionString: "1.0"
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+  TextWidgetExtension:
+    type: app-extension
+    platform: macOS
+    sources: [Widget, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: local.textwidget.widget
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Text
+        CFBundleShortVersionString: "1.0"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
