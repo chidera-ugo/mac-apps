@@ -10,7 +10,12 @@ struct Entry: TimelineEntry {
 }
 
 struct Provider: AppIntentTimelineProvider {
-    func texts(_ config: TextConfig) -> [String] {
+    // Server words first; typed texts when there is no server or nothing on it.
+    func texts(_ config: TextConfig) async -> [String] {
+        if Server.url != nil {
+            let words = (try? await Server.call()) ?? Server.saved
+            if !words.isEmpty { return words }
+        }
         let typed = (config.texts ?? []).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         return typed.isEmpty ? ["Your words here"] : typed
     }
@@ -20,22 +25,29 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     func snapshot(for config: TextConfig, in context: Context) async -> Entry {
-        Entry(date: .now, text: texts(config)[0], font: config.font)
+        Entry(date: .now, text: await texts(config)[0], font: config.font)
     }
 
     func timeline(for config: TextConfig, in context: Context) async -> Timeline<Entry> {
         Logger(subsystem: "local.textwidget", category: "debug").notice("font=\(config.font.rawValue, privacy: .public) rotation=\(config.rotation.rawValue, privacy: .public) family=\(context.family.description, privacy: .public)")
-        let all = texts(config)
+        let all = await texts(config)
         let step = Double(config.rotation.minutes * 60)
         // Count slots from the clock so reloading does not restart the cycle
         let offset = Double(TimeZone.current.secondsFromGMT())
         let slot = Int((Date.now.timeIntervalSince1970 + offset) / step)
-        let entries = (0..<48).map { i in
+        let entries = (0..<max(48, 1440 / config.rotation.minutes + 1)).map { i in
             Entry(date: Date(timeIntervalSince1970: Double(slot + i) * step - offset),
                   text: all[(slot + i) % all.count], font: config.font)
         }
-        return Timeline(entries: entries, policy: .atEnd)
+        // Ask the server again in a day. Login, opening the app and the refresh button ask sooner.
+        return Timeline(entries: entries, policy: Server.url == nil ? .atEnd : .after(.now + 86400))
     }
+}
+
+// Tapping the button makes macOS reload the widget, which asks the server again.
+struct Refresh: AppIntent {
+    static var title: LocalizedStringResource = "Refresh"
+    func perform() async throws -> some IntentResult { .result() }
 }
 
 struct TextView: View {
@@ -48,6 +60,13 @@ struct TextView: View {
             .multilineTextAlignment(.center)
             .minimumScaleFactor(0.4)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .bottomTrailing) {
+                if Server.url != nil {
+                    Button(intent: Refresh()) { Image(systemName: "arrow.clockwise") }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                }
+            }
             .containerBackground(.background, for: .widget)
     }
 }
@@ -58,7 +77,7 @@ struct TextWidget: Widget {
         AppIntentConfiguration(kind: "Text", intent: TextConfig.self, provider: Provider()) {
             TextView(entry: $0)
         }
-        .configurationDisplayName("Text")
+        .configurationDisplayName("Daily Words")
         .description("Your own words, in a nice font.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }

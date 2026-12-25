@@ -1,4 +1,4 @@
-name: TextWidget
+name: DailyWords
 options:
   deploymentTarget:
     macOS: "14.0"
@@ -6,40 +6,46 @@ settings:
   CODE_SIGN_IDENTITY: "-"
   CODE_SIGN_STYLE: Manual
   SWIFT_VERSION: "5.0"
-  CURRENT_PROJECT_VERSION: 4
+  CURRENT_PROJECT_VERSION: 1
   MARKETING_VERSION: "1.0"
 targets:
-  TextWidget:
+  DailyWords:
     type: application
     platform: macOS
     sources: [App, Shared]
-    dependencies: [{target: TextWidgetExtension}]
+    dependencies: [{target: DailyWordsWidget}]
     settings:
-      PRODUCT_NAME: Text Widget
-      PRODUCT_BUNDLE_IDENTIFIER: local.textwidget
+      PRODUCT_NAME: Daily Words
+      PRODUCT_BUNDLE_IDENTIFIER: local.dailywords
     info:
       path: App/Info.plist
       properties:
         CFBundleIconFile: AppIcon
         CFBundleShortVersionString: "1.0"
+        WordsURL: $(WORDS_URL)
+        WordsKey: $(WORDS_KEY)
     entitlements:
       path: App/App.entitlements
       properties:
         com.apple.security.app-sandbox: true
-  TextWidgetExtension:
+        com.apple.security.network.client: true
+  DailyWordsWidget:
     type: app-extension
     platform: macOS
     sources: [Widget, Shared]
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: local.textwidget.widget
+      PRODUCT_BUNDLE_IDENTIFIER: local.dailywords.widget
     info:
       path: Widget/Info.plist
       properties:
-        CFBundleDisplayName: Text
+        CFBundleDisplayName: Daily Words
         CFBundleShortVersionString: "1.0"
+        WordsURL: $(WORDS_URL)
+        WordsKey: $(WORDS_KEY)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
       path: Widget/Widget.entitlements
       properties:
         com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
