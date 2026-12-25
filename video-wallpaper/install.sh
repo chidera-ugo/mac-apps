@@ -6,7 +6,7 @@ A="$HOME/Applications/VideoWallpaper.app"
 P="$HOME/Library/LaunchAgents/local.videowallpaper.plist"
 tmp=$(mktemp -d)
 swiftc -O main.swift -o "$tmp/VideoWallpaper"
-mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources" "$HOME/Library/LaunchAgents" "$HOME/Projects/VideoWallpaper/Loop"
+mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources" "$HOME/Library/LaunchAgents" "$HOME/Movies/Wallpapers"
 pkill -x VideoWallpaper || true
 mv "$tmp/VideoWallpaper" "$A/Contents/MacOS/VideoWallpaper"
 cp AppIcon.icns "$A/Contents/Resources/"

@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 let files = FileManager.default
 let home = files.homeDirectoryForCurrentUser
-let defaultFolder = home.appendingPathComponent("Projects/VideoWallpaper/Loop")
+let defaultFolder = home.appendingPathComponent("Movies/Wallpapers")
 // Read each time, so a change applies while running.
 var loopFolder: URL {
     guard let path = UserDefaults.standard.string(forKey: "folder"), !path.isEmpty else { return defaultFolder }
