@@ -25,6 +25,9 @@ cat > "$A/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign -s - --force "$A"
+# Make macOS re-read the app, so a changed icon shows up
+touch "$A"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$A"
 cat > "$P" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
