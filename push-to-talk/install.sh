@@ -8,7 +8,8 @@ P="$HOME/Library/LaunchAgents/com.local.ptt-mic.plist"
 tmp=$(mktemp -d)
 swiftc -O main.swift -o "$tmp/ptt-mic"
 swiftc -O open.swift -o "$tmp/open"
-mkdir -p "$D" "$A/Contents/MacOS" "$HOME/Library/LaunchAgents"
+mkdir -p "$D" "$A/Contents/MacOS" "$A/Contents/Resources" "$HOME/Library/LaunchAgents"
+cp AppIcon.icns "$A/Contents/Resources/"
 codesign -s - --force "$tmp/ptt-mic"
 mv "$tmp/ptt-mic" "$D/ptt-mic"
 mv "$tmp/open" "$A/Contents/MacOS/open"
@@ -19,6 +20,7 @@ cat > "$A/Contents/Info.plist" <<PLIST
 <key>CFBundleIdentifier</key><string>local.ptt-mic.open</string>
 <key>CFBundleName</key><string>Push to Talk</string>
 <key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
