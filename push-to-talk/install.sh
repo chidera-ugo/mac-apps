@@ -33,9 +33,11 @@ cat > "$P" <<PLIST
 <key>StandardErrorPath</key><string>$D/ptt-mic.log</string>
 </dict></plist>
 PLIST
-# SIGKILL skips the unmute-on-exit step, so the mic stays muted during the swap.
-if launchctl print "gui/$(id -u)/com.local.ptt-mic" >/dev/null 2>&1; then
-  launchctl kill SIGKILL "gui/$(id -u)/com.local.ptt-mic"
-else
-  launchctl bootstrap "gui/$(id -u)" "$P"
-fi
+# macOS can refuse to start a swapped binary, so unregister and register again.
+# SIGKILL first: it skips the unmute-on-exit step.
+S="gui/$(id -u)"
+launchctl kill SIGKILL "$S/com.local.ptt-mic" 2>/dev/null || true
+launchctl bootout "$S/com.local.ptt-mic" 2>/dev/null || true
+for i in 1 2 3 4 5; do sleep 2; launchctl bootstrap "$S" "$P" 2>/dev/null && break; done
+sleep 12
+pgrep -x ptt-mic >/dev/null || { echo "push-to-talk is not running"; exit 1; }
