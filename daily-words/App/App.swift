@@ -47,7 +47,14 @@ struct Words: View {
                             HStack(alignment: .top) {
                                 Text(word).frame(maxWidth: .infinity, alignment: .leading)
                                 Button("Edit") { changed = word; editing = word }
-                                Button { send("DELETE", word) } label: { Text("Remove").foregroundStyle(.red) }
+                                Button { send("DELETE", word) } label: {
+                                Text("Remove")
+                                    .foregroundStyle(.red)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 3)
+                                    .background(.red.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
+                            }
+                            .buttonStyle(.plain)
                             }
                         }
                     }
