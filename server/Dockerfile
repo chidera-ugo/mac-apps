@@ -1,8 +1,8 @@
-# Builds only the server in server/; the Mac apps are not part of the image.
+# Build from the repo root: docker build -t app server
 FROM rust:1-slim AS build
 WORKDIR /app
-COPY server/Cargo.toml server/Cargo.lock ./
-COPY server/src ./src
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
 RUN cargo build --release --locked
 
 FROM debian:stable-slim

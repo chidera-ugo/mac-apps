@@ -18,5 +18,5 @@ Every `/texts` request needs `Authorization: Bearer $WORDS_KEY`.
 - `WORDS_FILE` (default `texts.json`): keep this on a persistent disk
 - `PORT` (default `8787`), `HOST` (default `0.0.0.0`)
 
-Put it behind HTTPS. Run locally from this folder with `WORDS_KEY=... cargo run`. Deploy the whole repo: the `Dockerfile`
-at the top builds this folder.
+Put it behind HTTPS. Run locally from this folder with `WORDS_KEY=... cargo run`. To deploy, build with
+`docker build -t app server` from the repo root.

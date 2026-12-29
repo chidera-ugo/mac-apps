@@ -3,7 +3,7 @@
 - `video-wallpaper`: plays videos as the desktop wallpaper. Open the app to pick them.
 - `push-to-talk`: mic is live only while F5 is held. Menu bar mic opens settings.
 - `daily-words`: your own words as a desktop widget.
-- `server`: shares those words between Macs. The top-level `Dockerfile` builds only this.
+- `server`: shares those words between Macs. Build it with `docker build -t app server`.
 
 ## Set up another Mac
 
