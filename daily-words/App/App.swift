@@ -93,9 +93,10 @@ struct Words: View {
         TextEditor(text: text)
             .font(.body)
             .frame(height: 80)
-            .padding(4)
-            .background(.background)
-            .border(.separator)
+            .scrollContentBackground(.hidden)
+            .padding(8)
+            .background(.background, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.separator))
     }
 
     func clean(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
