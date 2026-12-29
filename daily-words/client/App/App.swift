@@ -27,12 +27,15 @@ struct Words: View {
                     Text("⌘↩ to add").font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     Button(action: refresh) {
-                        // Symmetrical and square, so it turns about its own centre
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .frame(width: 16, height: 16)
-                            .rotationEffect(.degrees(refreshing ? 360 : 0))
-                            .animation(refreshing ? .linear(duration: 0.8).repeatForever(autoreverses: false) : nil,
-                                       value: refreshing)
+                        // The angle comes from the clock, so it stops as soon as refreshing does.
+                        // A repeatForever animation can carry on after it should have ended.
+                        TimelineView(.animation(paused: !refreshing)) { context in
+                            let turn = context.date.timeIntervalSinceReferenceDate / 0.8
+                            // Symmetrical and square, so it turns about its own centre
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .frame(width: 16, height: 16)
+                                .rotationEffect(.degrees(refreshing ? turn.truncatingRemainder(dividingBy: 1) * 360 : 0))
+                        }
                     }
                         .accessibilityLabel("Refresh")
                         .disabled(refreshing)
