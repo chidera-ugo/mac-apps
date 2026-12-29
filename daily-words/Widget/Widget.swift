@@ -35,9 +35,10 @@ struct Provider: AppIntentTimelineProvider {
         // Count slots from the clock so reloading does not restart the cycle
         let offset = Double(TimeZone.current.secondsFromGMT())
         let slot = Int((Date.now.timeIntervalSince1970 + offset) / step)
+        let skip = UserDefaults.standard.integer(forKey: "skip")
         let entries = (0..<max(48, 1440 / config.rotation.minutes + 1)).map { i in
             Entry(date: Date(timeIntervalSince1970: Double(slot + i) * step - offset),
-                  text: all[(slot + i) % all.count], font: config.font)
+                  text: all[(slot + i + skip) % all.count], font: config.font)
         }
         // Ask the server again in a day. Login, opening the app and the refresh button ask sooner.
         return Timeline(entries: entries, policy: Server.url == nil ? .atEnd : .after(.now + 86400))
@@ -48,6 +49,15 @@ struct Provider: AppIntentTimelineProvider {
 struct Refresh: AppIntent {
     static var title: LocalizedStringResource = "Refresh"
     func perform() async throws -> some IntentResult { .result() }
+}
+
+// Moves the cycle one text ahead; the reload that follows a tap shows it.
+struct Next: AppIntent {
+    static var title: LocalizedStringResource = "Next"
+    func perform() async throws -> some IntentResult {
+        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "skip") + 1, forKey: "skip")
+        return .result()
+    }
 }
 
 struct TextView: View {
@@ -61,11 +71,14 @@ struct TextView: View {
             .minimumScaleFactor(0.4)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottomTrailing) {
-                if Server.url != nil {
-                    Button(intent: Refresh()) { Image(systemName: "arrow.clockwise") }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 10) {
+                    if Server.url != nil {
+                        Button(intent: Refresh()) { Image(systemName: "arrow.clockwise") }
+                    }
+                    Button(intent: Next()) { Image(systemName: "arrow.right") }
                 }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
             }
             .containerBackground(.background, for: .widget)
     }
