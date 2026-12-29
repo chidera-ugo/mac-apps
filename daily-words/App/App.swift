@@ -26,9 +26,10 @@ struct Words: View {
                     Text("⌘↩ to add").font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     Button("Refresh") { send("GET", nil) }
+                        .buttonStyle(Pill())
                     Button("Add", action: add)
                         .keyboardShortcut(.return, modifiers: .command)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(Pill(color: .indigo, solid: true))
                         .disabled(editing != nil || clean(draft).isEmpty)
                 }
                 List(words, id: \.self) { word in
@@ -37,24 +38,22 @@ struct Words: View {
                             VStack(alignment: .trailing) {
                                 editor($changed)
                                 HStack {
-                                    Button("Cancel") { editing = nil }.keyboardShortcut(.cancelAction)
+                                    Button("Cancel") { editing = nil }
+                                    .keyboardShortcut(.cancelAction)
+                                    .buttonStyle(Pill())
                                     Button("Save") { save(word) }
                                         .keyboardShortcut(.return, modifiers: .command)
-                                        .disabled(clean(changed).isEmpty)
+                                        .buttonStyle(Pill(color: .indigo, solid: true))
+                                    .disabled(clean(changed).isEmpty)
                                 }
                             }
                         } else {
                             HStack(alignment: .top) {
                                 Text(word).frame(maxWidth: .infinity, alignment: .leading)
                                 Button("Edit") { changed = word; editing = word }
-                                Button { send("DELETE", word) } label: {
-                                Text("Remove")
-                                    .foregroundStyle(.red)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 3)
-                                    .background(.red.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
-                            }
-                            .buttonStyle(.plain)
+                                .buttonStyle(Pill())
+                                Button("Remove") { send("DELETE", word) }
+                                .buttonStyle(Pill(color: .red))
                             }
                         }
                     }
@@ -113,6 +112,36 @@ struct Words: View {
             } catch {
                 problem = "That did not save. Check your connection, and keep a text under 1000 bytes."
             }
+        }
+    }
+}
+
+// A button that darkens under the pointer.
+struct Pill: ButtonStyle {
+    var color: Color = .primary
+    var solid = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        Face(configuration: configuration, color: color, solid: solid)
+    }
+
+    struct Face: View {
+        let configuration: Configuration
+        let color: Color
+        let solid: Bool
+        @State private var over = false
+        @Environment(\.isEnabled) private var enabled
+
+        var body: some View {
+            let active = enabled && (over || configuration.isPressed)
+            configuration.label
+                .foregroundStyle(solid ? .white : color)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(color.opacity(solid ? (active ? 0.8 : 1) : (active ? 0.22 : 0.1)),
+                            in: RoundedRectangle(cornerRadius: 6))
+                .opacity(enabled ? 1 : 0.4)
+                .onHover { over = $0 }
         }
     }
 }
