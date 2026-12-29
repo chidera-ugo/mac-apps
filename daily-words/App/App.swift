@@ -10,7 +10,7 @@ struct DailyWordsApp: App {
 }
 
 struct Words: View {
-    @State private var words = Server.saved
+    @State private var words = Server.saved.map { Word(text: $0) }
     @State private var draft = ""
     @State private var editing: String?
     @State private var changed = ""
@@ -39,9 +39,9 @@ struct Words: View {
                 // Not a List, which insets its rows from the edges of the input above.
                 ScrollView {
                 VStack(spacing: 0) {
-                        ForEach(words, id: \.self) { word in
+                        ForEach(words, id: \.text) { word in
                             Group {
-                                if editing == word {
+                                if editing == word.text {
                                     VStack(alignment: .trailing) {
                                         editor($changed)
                                         HStack {
@@ -50,7 +50,7 @@ struct Words: View {
                                             .labelStyle(.iconOnly)
                                             .help("Cancel")
                                             .buttonStyle(Pill())
-                                            Button("Save", systemImage: "checkmark") { save(word) }
+                                            Button("Save", systemImage: "checkmark") { save(word.text) }
                                                 .keyboardShortcut(.return, modifiers: .command)
                                                 .labelStyle(.iconOnly)
                                                 .help("Save")
@@ -60,12 +60,18 @@ struct Words: View {
                                     }
                                 } else {
                                     HStack(alignment: .top) {
-                                        Text(word).frame(maxWidth: .infinity, alignment: .leading)
-                                        Button("Edit", systemImage: "pencil") { changed = word; editing = word }
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(word.text)
+                                            if let note = word.note {
+                                                Text(note).font(.caption).foregroundStyle(.secondary)
+                                            }
+                                        }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        Button("Edit", systemImage: "pencil") { changed = word.text; editing = word.text }
                                         .labelStyle(.iconOnly)
                                         .help("Edit")
                                         .buttonStyle(Pill())
-                                        Button("Remove", systemImage: "trash") { send("DELETE", word) }
+                                        Button("Remove", systemImage: "trash") { send("DELETE", word.text) }
                                         .labelStyle(.iconOnly)
                                         .help("Remove")
                                         .buttonStyle(Pill(color: .red))
@@ -111,20 +117,16 @@ struct Words: View {
         send("POST", clean(draft)) { draft = "" }
     }
 
-    // The server has no update, so add the new text first and only then remove the old one.
     func save(_ old: String) {
         let new = clean(changed)
         if new == old { editing = nil; return }
-        send("POST", new) {
-            editing = nil
-            send("DELETE", old)
-        }
+        send("PUT", new, old: old) { editing = nil }
     }
 
-    func send(_ method: String, _ text: String?, then: @escaping () -> Void = {}) {
+    func send(_ method: String, _ text: String?, old: String? = nil, then: @escaping () -> Void = {}) {
         Task {
             do {
-                words = try await Server.call(method, text: text)
+                words = try await Server.call(method, text: text, old: old)
                 problem = ""
                 WidgetCenter.shared.reloadAllTimelines()
                 then()

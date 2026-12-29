@@ -14,7 +14,7 @@ struct Provider: AppIntentTimelineProvider {
     func texts(_ config: TextConfig, cached: Bool = false) async -> [String] {
         if Server.url != nil {
             var words = cached ? Server.saved : []
-            if words.isEmpty { words = (try? await Server.call()) ?? Server.saved }
+            if words.isEmpty { words = (try? await Server.call().map(\.text)) ?? Server.saved }
             if !words.isEmpty { return words }
         }
         let typed = (config.texts ?? []).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
