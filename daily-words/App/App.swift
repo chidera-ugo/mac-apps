@@ -36,40 +36,46 @@ struct Words: View {
                         .buttonStyle(Pill(color: .indigo, solid: true))
                         .disabled(editing != nil || clean(draft).isEmpty)
                 }
-                List(words, id: \.self) { word in
-                    Group {
-                        if editing == word {
-                            VStack(alignment: .trailing) {
-                                editor($changed)
-                                HStack {
-                                    Button("Cancel", systemImage: "xmark") { editing = nil }
-                                    .keyboardShortcut(.cancelAction)
-                                    .labelStyle(.iconOnly)
-                                    .help("Cancel")
-                                    .buttonStyle(Pill())
-                                    Button("Save", systemImage: "checkmark") { save(word) }
-                                        .keyboardShortcut(.return, modifiers: .command)
+                // Not a List, which insets its rows from the edges of the input above.
+                ScrollView {
+                VStack(spacing: 0) {
+                        ForEach(words, id: \.self) { word in
+                            Group {
+                                if editing == word {
+                                    VStack(alignment: .trailing) {
+                                        editor($changed)
+                                        HStack {
+                                            Button("Cancel", systemImage: "xmark") { editing = nil }
+                                            .keyboardShortcut(.cancelAction)
+                                            .labelStyle(.iconOnly)
+                                            .help("Cancel")
+                                            .buttonStyle(Pill())
+                                            Button("Save", systemImage: "checkmark") { save(word) }
+                                                .keyboardShortcut(.return, modifiers: .command)
+                                                .labelStyle(.iconOnly)
+                                                .help("Save")
+                                                .buttonStyle(Pill(color: .indigo, solid: true))
+                                            .disabled(clean(changed).isEmpty)
+                                        }
+                                    }
+                                } else {
+                                    HStack(alignment: .top) {
+                                        Text(word).frame(maxWidth: .infinity, alignment: .leading)
+                                        Button("Edit", systemImage: "pencil") { changed = word; editing = word }
                                         .labelStyle(.iconOnly)
-                                        .help("Save")
-                                        .buttonStyle(Pill(color: .indigo, solid: true))
-                                    .disabled(clean(changed).isEmpty)
+                                        .help("Edit")
+                                        .buttonStyle(Pill())
+                                        Button("Remove", systemImage: "trash") { send("DELETE", word) }
+                                        .labelStyle(.iconOnly)
+                                        .help("Remove")
+                                        .buttonStyle(Pill(color: .red))
+                                    }
                                 }
                             }
-                        } else {
-                            HStack(alignment: .top) {
-                                Text(word).frame(maxWidth: .infinity, alignment: .leading)
-                                Button("Edit", systemImage: "pencil") { changed = word; editing = word }
-                                .labelStyle(.iconOnly)
-                                .help("Edit")
-                                .buttonStyle(Pill())
-                                Button("Remove", systemImage: "trash") { send("DELETE", word) }
-                                .labelStyle(.iconOnly)
-                                .help("Remove")
-                                .buttonStyle(Pill(color: .red))
-                            }
+                            .padding(.vertical, 8)
+                            Divider()
                         }
-                    }
-                    .padding(.vertical, 8)
+                }
                 }
                 if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
             }
