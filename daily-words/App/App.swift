@@ -148,8 +148,7 @@ struct Pill: ButtonStyle {
             let active = enabled && (over || configuration.isPressed)
             configuration.label
                 .foregroundStyle(solid ? .white : color)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+                .frame(width: 32, height: 24) // the icons differ in height
                 .background(color.opacity(solid ? (active ? 0.8 : 1) : (active ? 0.22 : 0.1)),
                             in: RoundedRectangle(cornerRadius: 6))
                 .opacity(enabled ? 1 : 0.4)
