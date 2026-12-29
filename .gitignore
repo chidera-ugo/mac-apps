@@ -3,3 +3,7 @@
 build/
 *.mp4
 *.gif
+target/
+texts.json
+texts.tmp
+.env

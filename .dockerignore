@@ -1,0 +1,4 @@
+*
+!server/Cargo.toml
+!server/Cargo.lock
+!server/src
