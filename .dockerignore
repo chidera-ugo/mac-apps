@@ -1,0 +1,4 @@
+*
+!daily-words/server/Cargo.toml
+!daily-words/server/Cargo.lock
+!daily-words/server/src

@@ -1,8 +1,8 @@
-# Build from the repo root: docker build -t app daily-words/server
+# Builds only daily-words/server. It sits at the top so that hosts find it.
 FROM rust:1-slim AS build
 WORKDIR /app
-COPY Cargo.toml Cargo.lock ./
-COPY src ./src
+COPY daily-words/server/Cargo.toml daily-words/server/Cargo.lock ./
+COPY daily-words/server/src ./src
 RUN cargo build --release --locked
 
 FROM debian:stable-slim
