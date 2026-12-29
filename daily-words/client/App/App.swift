@@ -27,7 +27,9 @@ struct Words: View {
                     Text("⌘↩ to add").font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     Button(action: refresh) {
-                        Image(systemName: "arrow.clockwise")
+                        // Symmetrical and square, so it turns about its own centre
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .frame(width: 16, height: 16)
                             .rotationEffect(.degrees(refreshing ? 360 : 0))
                             .animation(refreshing ? .linear(duration: 0.8).repeatForever(autoreverses: false) : nil,
                                        value: refreshing)
