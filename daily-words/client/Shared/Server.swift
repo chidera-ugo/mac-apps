@@ -1,7 +1,7 @@
 import Foundation
 
 // One text, and when and by whom it was added. An older server sends bare strings.
-struct Word: Decodable {
+struct Word: Codable {
     var text: String
     var added_at: Double?
     var added_by: String?
@@ -39,8 +39,12 @@ enum Server {
         return base.isEmpty ? nil : URL(string: base)?.appendingPathComponent("texts")
     }
 
-    // The last list received, shown while offline.
-    static var saved: [String] { UserDefaults.standard.stringArray(forKey: "words") ?? [] }
+    // The last list received, shown at once and while offline.
+    static var saved: [Word] {
+        if let data = UserDefaults.standard.data(forKey: "entries"),
+           let words = try? JSONDecoder().decode([Word].self, from: data) { return words }
+        return (UserDefaults.standard.stringArray(forKey: "words") ?? []).map { Word(text: $0) } // saved by an older build
+    }
 
     // GET lists; POST adds, PUT replaces `old`, DELETE removes. All return the full list.
     static func call(_ method: String = "GET", text: String? = nil, old: String? = nil) async throws -> [Word] {
@@ -58,7 +62,7 @@ enum Server {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         let words = try JSONDecoder().decode([Word].self, from: data)
-        UserDefaults.standard.set(words.map(\.text), forKey: "words")
+        UserDefaults.standard.set(try? JSONEncoder().encode(words), forKey: "entries")
         UserDefaults.standard.set(Date.now, forKey: "fetched")
         return words
     }

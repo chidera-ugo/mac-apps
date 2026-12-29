@@ -10,7 +10,7 @@ struct DailyWordsApp: App {
 }
 
 struct Words: View {
-    @State private var words = Server.saved.map { Word(text: $0) }
+    @State private var words = Server.saved
     @State private var draft = ""
     @State private var editing: String?
     @State private var changed = ""

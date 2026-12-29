@@ -13,8 +13,8 @@ struct Provider: AppIntentTimelineProvider {
     // Server words first; typed texts when there is no server or nothing on it.
     func texts(_ config: TextConfig, cached: Bool = false) async -> [String] {
         if Server.url != nil {
-            var words = cached ? Server.saved : []
-            if words.isEmpty { words = (try? await Server.call().map(\.text)) ?? Server.saved }
+            var words = cached ? Server.saved.map(\.text) : []
+            if words.isEmpty { words = (try? await Server.call().map(\.text)) ?? Server.saved.map(\.text) }
             if !words.isEmpty { return words }
         }
         let typed = (config.texts ?? []).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
