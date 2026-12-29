@@ -31,23 +31,26 @@ struct Words: View {
                         .disabled(editing != nil || clean(draft).isEmpty)
                 }
                 List(words, id: \.self) { word in
-                    if editing == word {
-                        VStack(alignment: .trailing) {
-                            editor($changed)
-                            HStack {
-                                Button("Cancel") { editing = nil }.keyboardShortcut(.cancelAction)
-                                Button("Save") { save(word) }
-                                    .keyboardShortcut(.return, modifiers: .command)
-                                    .disabled(clean(changed).isEmpty)
+                    Group {
+                        if editing == word {
+                            VStack(alignment: .trailing) {
+                                editor($changed)
+                                HStack {
+                                    Button("Cancel") { editing = nil }.keyboardShortcut(.cancelAction)
+                                    Button("Save") { save(word) }
+                                        .keyboardShortcut(.return, modifiers: .command)
+                                        .disabled(clean(changed).isEmpty)
+                                }
+                            }
+                        } else {
+                            HStack(alignment: .top) {
+                                Text(word).frame(maxWidth: .infinity, alignment: .leading)
+                                Button("Edit") { changed = word; editing = word }
+                                Button("Remove") { send("DELETE", word) }
                             }
                         }
-                    } else {
-                        HStack(alignment: .top) {
-                            Text(word).frame(maxWidth: .infinity, alignment: .leading)
-                            Button("Edit") { changed = word; editing = word }
-                            Button("Remove") { send("DELETE", word) }
-                        }
                     }
+                    .padding(.vertical, 8)
                 }
                 if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
             }
