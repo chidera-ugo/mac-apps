@@ -11,9 +11,10 @@ struct Entry: TimelineEntry {
 
 struct Provider: AppIntentTimelineProvider {
     // Server words first; typed texts when there is no server or nothing on it.
-    func texts(_ config: TextConfig) async -> [String] {
+    func texts(_ config: TextConfig, cached: Bool = false) async -> [String] {
         if Server.url != nil {
-            let words = (try? await Server.call()) ?? Server.saved
+            var words = cached ? Server.saved : []
+            if words.isEmpty { words = (try? await Server.call()) ?? Server.saved }
             if !words.isEmpty { return words }
         }
         let typed = (config.texts ?? []).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -30,7 +31,10 @@ struct Provider: AppIntentTimelineProvider {
 
     func timeline(for config: TextConfig, in context: Context) async -> Timeline<Entry> {
         Logger(subsystem: "local.textwidget", category: "debug").notice("font=\(config.font.rawValue, privacy: .public) rotation=\(config.rotation.rawValue, privacy: .public) family=\(context.family.description, privacy: .public)")
-        let all = await texts(config)
+        // After a tap on the arrow, skip the server so the next text shows at once.
+        let tapped = UserDefaults.standard.bool(forKey: "tapped")
+        UserDefaults.standard.removeObject(forKey: "tapped")
+        let all = await texts(config, cached: tapped)
         let step = Double(config.rotation.minutes * 60)
         // Count slots from the clock so reloading does not restart the cycle
         let offset = Double(TimeZone.current.secondsFromGMT())
@@ -40,8 +44,9 @@ struct Provider: AppIntentTimelineProvider {
             Entry(date: Date(timeIntervalSince1970: Double(slot + i) * step - offset),
                   text: all[(slot + i + skip) % all.count], font: config.font)
         }
-        // Ask the server again in a day. Login, opening the app and the refresh button ask sooner.
-        return Timeline(entries: entries, policy: Server.url == nil ? .atEnd : .after(.now + 86400))
+        // Ask the server again a day after the last answer. Login, opening the app and the refresh button ask sooner.
+        let fetched = tapped ? UserDefaults.standard.object(forKey: "fetched") as? Date ?? .now : .now
+        return Timeline(entries: entries, policy: Server.url == nil ? .atEnd : .after(fetched + 86400))
     }
 }
 
@@ -56,6 +61,7 @@ struct Next: AppIntent {
     static var title: LocalizedStringResource = "Next"
     func perform() async throws -> some IntentResult {
         UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "skip") + 1, forKey: "skip")
+        UserDefaults.standard.set(true, forKey: "tapped")
         return .result()
     }
 }

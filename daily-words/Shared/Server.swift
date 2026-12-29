@@ -27,6 +27,7 @@ enum Server {
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         let words = try JSONDecoder().decode([String].self, from: data)
         UserDefaults.standard.set(words, forKey: "words")
+        UserDefaults.standard.set(Date.now, forKey: "fetched")
         return words
     }
 }
