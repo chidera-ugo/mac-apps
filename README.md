@@ -18,7 +18,7 @@ Videos, widget text and settings are not in the repo.
 
 ## Daily Words server
 
-To share texts between Macs, run the `daily-words` server and put this in `~/.config/mac-apps/words.env` on each Mac, then run `sh install.sh`:
+To share texts between Macs, run your own [`daily-words`](https://github.com/chidera-ugo/daily-words) server (the key is any secret of 16+ characters: `openssl rand -hex 24`) and put this in `~/.config/mac-apps/words.env` on each Mac, then run `sh install.sh`:
 
 ```
 WORDS_URL=https://your-server.example
