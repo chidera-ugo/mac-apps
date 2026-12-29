@@ -85,6 +85,7 @@ struct TextView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
+                .offset(y: 8)
             }
             .containerBackground(.background, for: .widget)
     }
