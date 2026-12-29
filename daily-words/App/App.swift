@@ -25,10 +25,14 @@ struct Words: View {
                 HStack {
                     Text("⌘↩ to add").font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Refresh") { send("GET", nil) }
+                    Button("Refresh", systemImage: "arrow.clockwise") { send("GET", nil) }
+                        .labelStyle(.iconOnly)
+                        .help("Refresh")
                         .buttonStyle(Pill())
-                    Button("Add", action: add)
+                    Button("Add", systemImage: "plus", action: add)
                         .keyboardShortcut(.return, modifiers: .command)
+                        .labelStyle(.iconOnly)
+                        .help("Add")
                         .buttonStyle(Pill(color: .indigo, solid: true))
                         .disabled(editing != nil || clean(draft).isEmpty)
                 }
@@ -38,11 +42,15 @@ struct Words: View {
                             VStack(alignment: .trailing) {
                                 editor($changed)
                                 HStack {
-                                    Button("Cancel") { editing = nil }
+                                    Button("Cancel", systemImage: "xmark") { editing = nil }
                                     .keyboardShortcut(.cancelAction)
+                                    .labelStyle(.iconOnly)
+                                    .help("Cancel")
                                     .buttonStyle(Pill())
-                                    Button("Save") { save(word) }
+                                    Button("Save", systemImage: "checkmark") { save(word) }
                                         .keyboardShortcut(.return, modifiers: .command)
+                                        .labelStyle(.iconOnly)
+                                        .help("Save")
                                         .buttonStyle(Pill(color: .indigo, solid: true))
                                     .disabled(clean(changed).isEmpty)
                                 }
@@ -50,9 +58,13 @@ struct Words: View {
                         } else {
                             HStack(alignment: .top) {
                                 Text(word).frame(maxWidth: .infinity, alignment: .leading)
-                                Button("Edit") { changed = word; editing = word }
+                                Button("Edit", systemImage: "pencil") { changed = word; editing = word }
+                                .labelStyle(.iconOnly)
+                                .help("Edit")
                                 .buttonStyle(Pill())
-                                Button("Remove") { send("DELETE", word) }
+                                Button("Remove", systemImage: "trash") { send("DELETE", word) }
+                                .labelStyle(.iconOnly)
+                                .help("Remove")
                                 .buttonStyle(Pill(color: .red))
                             }
                         }
