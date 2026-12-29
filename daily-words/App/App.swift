@@ -28,6 +28,7 @@ struct Words: View {
                     Button("Refresh") { send("GET", nil) }
                     Button("Add", action: add)
                         .keyboardShortcut(.return, modifiers: .command)
+                        .buttonStyle(.borderedProminent)
                         .disabled(editing != nil || clean(draft).isEmpty)
                 }
                 List(words, id: \.self) { word in
@@ -55,6 +56,7 @@ struct Words: View {
                 if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
             }
         }
+        .tint(.indigo)
         .padding(20)
         .frame(width: 500, height: Server.url == nil ? 180 : 480)
         .task {
