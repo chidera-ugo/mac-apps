@@ -6,7 +6,7 @@ failed=""
 sh video-wallpaper/install.sh || failed="$failed video-wallpaper"
 sh push-to-talk/install.sh || failed="$failed push-to-talk"
 if command -v xcodegen >/dev/null && xcodebuild -version >/dev/null 2>&1; then
-  sh daily-words/install.sh || failed="$failed daily-words"
+  sh daily-words/client/install.sh || failed="$failed daily-words"
 else
   failed="$failed daily-words(needs-Xcode-and-xcodegen)"
 fi

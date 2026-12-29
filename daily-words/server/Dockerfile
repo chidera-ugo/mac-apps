@@ -1,4 +1,4 @@
-# Build from the repo root: docker build -t app server
+# Build from the repo root: docker build -t app daily-words/server
 FROM rust:1-slim AS build
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./

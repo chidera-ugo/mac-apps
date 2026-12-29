@@ -2,8 +2,7 @@
 
 - `video-wallpaper`: plays videos as the desktop wallpaper. Open the app to pick them.
 - `push-to-talk`: mic is live only while F5 is held. Menu bar mic opens settings.
-- `daily-words`: your own words as a desktop widget.
-- `server`: shares those words between Macs. Build it with `docker build -t app server`.
+- `daily-words`: your own words as a desktop widget. `client` is the app and widget; `server` shares the words between Macs.
 
 ## Set up another Mac
 
@@ -19,7 +18,7 @@ Videos, widget text and settings are not in the repo.
 
 ## Daily Words server
 
-To share texts between Macs, run your own copy of [`server`](server) (the key is any secret of 16+ characters: `openssl rand -hex 24`) and put this in `~/.config/mac-apps/words.env` on each Mac, then run `sh install.sh`:
+To share texts between Macs, run your own copy of [`server`](daily-words/server) (the key is any secret of 16+ characters: `openssl rand -hex 24`) and put this in `~/.config/mac-apps/words.env` on each Mac, then run `sh install.sh`:
 
 ```
 WORDS_URL=https://your-server.example
