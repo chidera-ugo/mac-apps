@@ -72,6 +72,7 @@ struct TextView: View {
 
     var body: some View {
         Text(entry.text)
+            .invalidatableContent() // shows the system's loading effect while a tap is handled
             .font(entry.font.font(family == .systemSmall ? 22 : family == .systemMedium ? 26 : 34))
             .multilineTextAlignment(.center)
             .minimumScaleFactor(0.4)

@@ -15,6 +15,7 @@ struct Words: View {
     @State private var editing: String?
     @State private var changed = ""
     @State private var problem = ""
+    @State private var refreshing = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -25,8 +26,14 @@ struct Words: View {
                 HStack {
                     Text("⌘↩ to add").font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Refresh", systemImage: "arrow.clockwise") { send("GET", nil) }
-                        .labelStyle(.iconOnly)
+                    Button(action: refresh) {
+                        Image(systemName: "arrow.clockwise")
+                            .rotationEffect(.degrees(refreshing ? 360 : 0))
+                            .animation(refreshing ? .linear(duration: 0.8).repeatForever(autoreverses: false) : nil,
+                                       value: refreshing)
+                    }
+                        .accessibilityLabel("Refresh")
+                        .disabled(refreshing)
                         .help("Refresh")
                         .buttonStyle(Pill())
                     Button("Add", systemImage: "plus", action: add)
@@ -112,6 +119,22 @@ struct Words: View {
     }
 
     func clean(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    func refresh() {
+        refreshing = true
+        Task {
+            async let turn: Void? = try? Task.sleep(for: .seconds(0.8)) // at least one full turn
+            do {
+                words = try await Server.call()
+                problem = ""
+                WidgetCenter.shared.reloadAllTimelines()
+            } catch {
+                problem = "Could not reach the server."
+            }
+            _ = await turn
+            refreshing = false
+        }
+    }
 
     func add() {
         send("POST", clean(draft)) { draft = "" }
